@@ -24,6 +24,7 @@
 
 #include <vector>
 
+#include <cutils/multiuser.h>
 #include <private/android_filesystem_config.h>
 
 static bool checkGroup(char* buf, gid_t gidToCheck) {
@@ -183,6 +184,8 @@ bool clientHasLogCredentials(SocketClient* cli) {
     return false;
 }
 
+// The app id, not the uid: with a headless system user (HSUM) the system apps of the user signed in
+// run as userId * AID_USER_OFFSET + AID_SYSTEM and must be exempt like those of user 0.
 bool clientIsExemptedFromUserConsent(SocketClient* cli) {
-    return cli->getUid() < AID_APP_START;
+    return multiuser_get_app_id(cli->getUid()) < AID_APP_START;
 }
